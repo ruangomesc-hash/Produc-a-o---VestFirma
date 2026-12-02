@@ -1,5 +1,6 @@
 /** Gera um PDF A4 a partir da ficha já desenhada. O lote sai num ZIP, um PDF por pedido. */
 
+import { ajustarImagensDaFolha } from '../shared/pdfImagens.mjs'
 import { zipArquivos } from '../shared/zipArquivos.mjs'
 
 export function nomesArquivoUnicos(nomes: string[]) {
@@ -20,11 +21,15 @@ export function nomesArquivoUnicos(nomes: string[]) {
 export async function pdfDaFolha(folha: HTMLElement) {
   const { default: html2canvas } = await import('html2canvas')
   const { jsPDF } = await import('jspdf')
+  ajustarImagensDaFolha(folha)
   const canvas = await html2canvas(folha, {
     scale: 2,
     useCORS: true,
     backgroundColor: '#ffffff',
     logging: false,
+    onclone(_doc, clone) {
+      ajustarImagensDaFolha(clone)
+    },
   })
   const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true })
   const pageWidth = pdf.internal.pageSize.getWidth()

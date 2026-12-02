@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { baixarZip, nomesArquivoUnicos, pdfDaFolha } from '../baixarFichasPdf'
+import { ajustarImagensDaFolha } from '../../shared/pdfImagens.mjs'
 import { contarLogosDoPedido, dataPedidoImpressao, nomeArquivoPdfPedido, nomeArquivoZipPedidos, resumoPecasPdf } from '../logosProducao'
 import { linhasResumoDoPedido, quantidadeExibidaComResumo } from '../pedidoResumo'
 import type { OrderCard } from '../types'
@@ -192,6 +193,7 @@ export function LogosProducaoPdf({
     const imprimir = () => {
       if (cancelado || jaImprimiu) return
       jaImprimiu = true
+      if (root) ajustarImagensDaFolha(root)
       window.print()
     }
     const root = document.getElementById('logos-pdf-print')
@@ -242,7 +244,8 @@ export function LogosProducaoPdf({
         ),
         new Promise((resolve) => window.setTimeout(resolve, 2500)),
       ])
-      if (cancelado || !root) return
+        if (cancelado || !root) return
+      ajustarImagensDaFolha(root)
       const folhas = [...root.querySelectorAll<HTMLElement>('.logos-pdf-folha')]
       const prontos: { nome: string; blob: Blob }[] = []
       for (let i = 0; i < folhas.length; i += 1) {
