@@ -9,7 +9,7 @@ function urlAbsoluta(src: string, download = false) {
   if (!src || src.startsWith('data:')) return src
   try {
     const url = new URL(src, window.location.origin)
-    if (download && /\/api\/images\/[a-f0-9]{64}\./.test(url.pathname)) url.searchParams.set('download', '1')
+    if (download && /\/api\/images\//.test(url.pathname)) url.searchParams.set('download', '1')
     return url.href
   } catch {
     return src
@@ -138,7 +138,7 @@ function FichaPedido({ card, comResumo = false }: { card: OrderCard; comResumo?:
               <div className="logos-pdf-arquivo" key={`arte-${index}`}>
                 <div className="logos-pdf-miniatura">
                   {download ? (
-                    <a href={download} download aria-label="Baixar arte para impressão">{miniatura}</a>
+                    <a href={download} download target="_blank" rel="noopener noreferrer" aria-label="Baixar arte para impressão">{miniatura}</a>
                   ) : (
                     <div className="logos-pdf-miniatura-vazia">{miniatura}</div>
                   )}
@@ -146,7 +146,7 @@ function FichaPedido({ card, comResumo = false }: { card: OrderCard; comResumo?:
                 <div className="logos-pdf-acao">
                   <strong>Arquivo de impressão</strong>
                   {download ? (
-                    <a className="logos-pdf-botao" href={download} download>CLIQUE AQUI PARA BAIXAR</a>
+                    <a className="logos-pdf-botao" href={download} download target="_blank" rel="noopener noreferrer">CLIQUE AQUI PARA BAIXAR</a>
                   ) : (
                     <span className="logos-pdf-botao logos-pdf-botao--vazio">ARQUIVO NÃO VINCULADO</span>
                   )}

@@ -1,6 +1,11 @@
 /** Gera um PDF A4 a partir da ficha já desenhada. Um pedido baixa o PDF; o lote sai num ZIP. */
 
-import { ajustarImagensDaFolha, PDF_FOLHA_LARGURA_PX } from '../shared/pdfImagens.mjs'
+import {
+  ajustarImagensDaFolha,
+  linksDaFolha,
+  recorteLinkNaPagina,
+  PDF_FOLHA_LARGURA_PX,
+} from '../shared/pdfImagens.mjs'
 import { zipArquivos } from '../shared/zipArquivos.mjs'
 
 export function nomesArquivoUnicos(nomes: string[]) {
@@ -22,6 +27,7 @@ export async function pdfDaFolha(folha: HTMLElement) {
   const { default: html2canvas } = await import('html2canvas')
   const { jsPDF } = await import('jspdf')
   await ajustarImagensDaFolha(folha)
+  const links = linksDaFolha(folha)
   const canvas = await html2canvas(folha, {
     scale: 2,
     windowWidth: PDF_FOLHA_LARGURA_PX,
@@ -34,15 +40,15 @@ export async function pdfDaFolha(folha: HTMLElement) {
   const pageHeight = pdf.internal.pageSize.getHeight()
   const img = canvas.toDataURL('image/jpeg', 0.92)
   const imgHeight = (canvas.height * pageWidth) / canvas.width
-  let heightLeft = imgHeight
-  let position = 0
-  pdf.addImage(img, 'JPEG', 0, position, pageWidth, imgHeight)
-  heightLeft -= pageHeight
-  while (heightLeft > 2) {
-    position -= pageHeight
-    pdf.addPage()
-    pdf.addImage(img, 'JPEG', 0, position, pageWidth, imgHeight)
-    heightLeft -= pageHeight
+  const paginas = Math.max(1, Math.ceil((imgHeight - 2) / pageHeight))
+  for (let i = 0; i < paginas; i += 1) {
+    if (i > 0) pdf.addPage()
+    pdf.addImage(img, 'JPEG', 0, -i * pageHeight, pageWidth, imgHeight)
+    for (const link of links) {
+      const recorte = recorteLinkNaPagina(link, imgHeight, pageWidth, pageHeight, i)
+      if (!recorte) continue
+      pdf.link(recorte.x, recorte.y, recorte.w, recorte.h, { url: recorte.url })
+    }
   }
   return pdf.output('blob')
 }

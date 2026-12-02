@@ -110,3 +110,51 @@ export async function ajustarImagensDaFolha(raiz) {
   const imgs = [...raiz.querySelectorAll('img')]
   for (const img of imgs) await aplicarContainNaImagem(img)
 }
+
+/** Frações da folha (0–1) para cada bloco de arte com link de download. */
+export function linksDaFolha(folha) {
+  if (!folha?.getBoundingClientRect || !folha.querySelectorAll) return []
+  const base = folha.getBoundingClientRect()
+  if (!base.width || !base.height) return []
+  const saida = []
+  for (const bloco of folha.querySelectorAll('.logos-pdf-arquivo')) {
+    const ancora = bloco.querySelector('a[href]')
+    const href = String(ancora?.href || '').trim()
+    if (
+      !href ||
+      href === '#' ||
+      href.startsWith('javascript:') ||
+      href.startsWith('blob:') ||
+      href.startsWith('data:')
+    ) {
+      continue
+    }
+    const r = bloco.getBoundingClientRect()
+    if (r.width < 4 || r.height < 4) continue
+    saida.push({
+      href,
+      x: (r.left - base.left) / base.width,
+      y: (r.top - base.top) / base.height,
+      w: r.width / base.width,
+      h: r.height / base.height,
+    })
+  }
+  return saida
+}
+
+/** Recorta o link na página A4 (medidas em mm da página). */
+export function recorteLinkNaPagina(link, imgHeight, pageWidth, pageHeight, pageIndex) {
+  const top = Number(link.y) * imgHeight
+  const height = Number(link.h) * imgHeight
+  const pageTop = pageIndex * pageHeight
+  const clipTop = Math.max(top, pageTop)
+  const clipBottom = Math.min(top + height, pageTop + pageHeight)
+  if (clipBottom - clipTop < 0.5) return null
+  return {
+    url: link.href,
+    x: Number(link.x) * pageWidth,
+    y: clipTop - pageTop,
+    w: Number(link.w) * pageWidth,
+    h: clipBottom - clipTop,
+  }
+}

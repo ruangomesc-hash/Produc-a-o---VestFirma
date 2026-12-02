@@ -5,6 +5,7 @@ import {
   PDF_FOLHA_LARGURA_PX,
   PDF_QUADROS,
   quadroPadraoDaImagem,
+  recorteLinkNaPagina,
 } from '../shared/pdfImagens.mjs'
 
 test('paisagem cabe na largura sem esticar a altura', () => {
@@ -28,6 +29,20 @@ test('quadros de preview e miniatura são constantes', () => {
   assert.equal(PDF_QUADROS.preview.maxH, 216)
   assert.equal(PDF_QUADROS.miniatura.maxW, 86)
   assert.equal(PDF_QUADROS.miniatura.maxH, 75)
+})
+
+test('recorte do botão de download cai na página certa do A4', () => {
+  const link = { href: 'https://exemplo.test/api/images/a.png?download=1', x: 0.1, y: 0.8, w: 0.8, h: 0.05 }
+  const imgHeight = 400
+  const pageHeight = 297
+  const pageWidth = 210
+  assert.equal(recorteLinkNaPagina(link, imgHeight, pageWidth, pageHeight, 0), null)
+  const pagina2 = recorteLinkNaPagina(link, imgHeight, pageWidth, pageHeight, 1)
+  assert.ok(pagina2)
+  assert.equal(pagina2.url, link.href)
+  assert.equal(pagina2.x, 21)
+  assert.ok(pagina2.y >= 0)
+  assert.ok(pagina2.y + pagina2.h <= pageHeight)
 })
 
 test('quadroPadraoDaImagem usa o tipo do quadro, não a tela', () => {

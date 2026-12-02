@@ -17,3 +17,19 @@ export function quadroPadraoDaImagem(el: Element | null | undefined): { maxW: nu
 export function aplicarContainNaImagem(img: HTMLImageElement | null | undefined): Promise<void>
 
 export function ajustarImagensDaFolha(raiz: ParentNode | null | undefined): Promise<void>
+
+export function linksDaFolha(folha: Element | null | undefined): Array<{
+  href: string
+  x: number
+  y: number
+  w: number
+  h: number
+}>
+
+export function recorteLinkNaPagina(
+  link: { href: string; x: number; y: number; w: number; h: number },
+  imgHeight: number,
+  pageWidth: number,
+  pageHeight: number,
+  pageIndex: number,
+): { url: string; x: number; y: number; w: number; h: number } | null
