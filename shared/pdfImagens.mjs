@@ -13,40 +13,91 @@ export function caixaContain(naturalW, naturalH, maxW, maxH) {
   }
 }
 
-function caixaDoQuadro(img) {
-  const parent = img.parentElement
+function caixaDoQuadro(el) {
+  const parent = el.parentElement
   if (parent) {
     const cs = getComputedStyle(parent)
     const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
     const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
-    const w = Math.max(1, parent.clientWidth - padX)
-    const h = Math.max(1, parent.clientHeight - padY)
+    const w = Math.max(1, Math.round(parent.clientWidth - padX))
+    const h = Math.max(1, Math.round(parent.clientHeight - padY))
     if (w && h) return { maxW: w, maxH: h }
   }
   return {
-    maxW: img.clientWidth || img.naturalWidth || 0,
-    maxH: img.clientHeight || img.naturalHeight || 0,
+    maxW: Math.round(el.clientWidth || el.naturalWidth || 0),
+    maxH: Math.round(el.clientHeight || el.naturalHeight || 0),
   }
 }
 
-export function aplicarContainNaImagem(img) {
-  if (!img) return
+async function bitmapDesenhavel(img) {
+  try {
+    const teste = document.createElement('canvas')
+    teste.width = 1
+    teste.height = 1
+    teste.getContext('2d').drawImage(img, 0, 0, 1, 1)
+    teste.toDataURL('image/png')
+    return img
+  } catch {
+    /* canvas sujo (CORS) */
+  }
+  try {
+    const res = await fetch(img.currentSrc || img.src, { mode: 'cors', credentials: 'include' })
+    if (!res.ok) return null
+    return await createImageBitmap(await res.blob())
+  } catch {
+    return null
+  }
+}
+
+/** html2canvas estica a foto no box do elemento; pintamos contain no bitmap para o estique virar identidade. */
+export async function aplicarContainNaImagem(img) {
+  if (!img || img.dataset?.pdfContain === '1') return
+  if (img.decode) {
+    try {
+      await img.decode()
+    } catch {
+      /* imagem quebrada segue o fluxo */
+    }
+  }
   const nw = img.naturalWidth || 0
   const nh = img.naturalHeight || 0
   const { maxW, maxH } = caixaDoQuadro(img)
-  img.style.width = 'auto'
-  img.style.height = 'auto'
-  img.style.maxWidth = '100%'
-  img.style.maxHeight = '100%'
-  img.style.objectFit = 'contain'
-  img.style.objectPosition = 'center'
   if (!nw || !nh || !maxW || !maxH) return
-  const box = caixaContain(nw, nh, maxW, maxH)
-  img.style.width = `${box.width}px`
-  img.style.height = `${box.height}px`
+
+  const scale = 2
+  const cw = Math.max(1, Math.round(maxW * scale))
+  const ch = Math.max(1, Math.round(maxH * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = cw
+  canvas.height = ch
+  canvas.className = img.className
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.dataset.pdfContain = '1'
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, cw, ch)
+  const box = caixaContain(nw, nh, cw, ch)
+  const fonte = await bitmapDesenhavel(img)
+  if (!fonte) return
+  ctx.drawImage(
+    fonte,
+    Math.round((cw - box.width) / 2),
+    Math.round((ch - box.height) / 2),
+    box.width,
+    box.height,
+  )
+  canvas.style.display = 'block'
+  canvas.style.width = `${maxW}px`
+  canvas.style.height = `${maxH}px`
+  canvas.style.maxWidth = 'none'
+  canvas.style.maxHeight = 'none'
+  canvas.style.objectFit = 'fill'
+  img.replaceWith(canvas)
 }
 
-export function ajustarImagensDaFolha(raiz) {
+export async function ajustarImagensDaFolha(raiz) {
   if (!raiz?.querySelectorAll) return
-  for (const img of raiz.querySelectorAll('img')) aplicarContainNaImagem(img)
+  const imgs = [...raiz.querySelectorAll('img')]
+  for (const img of imgs) await aplicarContainNaImagem(img)
 }

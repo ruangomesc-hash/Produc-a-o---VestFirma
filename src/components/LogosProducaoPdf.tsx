@@ -193,8 +193,10 @@ export function LogosProducaoPdf({
     const imprimir = () => {
       if (cancelado || jaImprimiu) return
       jaImprimiu = true
-      if (root) ajustarImagensDaFolha(root)
-      window.print()
+      void (async () => {
+        if (root) await ajustarImagensDaFolha(root)
+        if (!cancelado) window.print()
+      })()
     }
     const root = document.getElementById('logos-pdf-print')
     const imgs = [...(root?.querySelectorAll('img') ?? [])]
@@ -244,8 +246,8 @@ export function LogosProducaoPdf({
         ),
         new Promise((resolve) => window.setTimeout(resolve, 2500)),
       ])
-        if (cancelado || !root) return
-      ajustarImagensDaFolha(root)
+      if (cancelado || !root) return
+      await ajustarImagensDaFolha(root)
       const folhas = [...root.querySelectorAll<HTMLElement>('.logos-pdf-folha')]
       const prontos: { nome: string; blob: Blob }[] = []
       for (let i = 0; i < folhas.length; i += 1) {

@@ -5,6 +5,6 @@ export function caixaContain(
   maxH: number,
 ): { width: number; height: number }
 
-export function aplicarContainNaImagem(img: HTMLImageElement | null | undefined): void
+export function aplicarContainNaImagem(img: HTMLImageElement | null | undefined): Promise<void>
 
-export function ajustarImagensDaFolha(raiz: ParentNode | null | undefined): void
+export function ajustarImagensDaFolha(raiz: ParentNode | null | undefined): Promise<void>
