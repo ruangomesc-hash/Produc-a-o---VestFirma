@@ -2734,7 +2734,9 @@ body.vestfirma-tv .pwa-install-banner {
   }
 
   .logos-pdf-preview img,
-  .logos-pdf-miniatura img {
+  .logos-pdf-preview canvas,
+  .logos-pdf-miniatura img,
+  .logos-pdf-miniatura canvas {
     width: auto !important;
     height: auto !important;
     max-width: 100% !important;
@@ -3002,7 +3004,8 @@ body.vestfirma-tv .pwa-install-banner {
   margin-top: 3mm;
 }
 
-.logos-pdf-preview img {
+.logos-pdf-preview img,
+.logos-pdf-preview canvas {
   display: block;
   width: auto;
   height: auto;
@@ -3042,7 +3045,8 @@ body.vestfirma-tv .pwa-install-banner {
   print-color-adjust: exact;
 }
 
-.logos-pdf-miniatura img {
+.logos-pdf-miniatura img,
+.logos-pdf-miniatura canvas {
   display: block;
   width: auto;
   height: auto;
@@ -3150,7 +3154,9 @@ body.vestfirma-tv .pwa-install-banner {
 }
 
 .logos-pdf-preview img + .logos-pdf-vazio,
-.logos-pdf-miniatura img + .logos-pdf-vazio {
+.logos-pdf-preview canvas + .logos-pdf-vazio,
+.logos-pdf-miniatura img + .logos-pdf-vazio,
+.logos-pdf-miniatura canvas + .logos-pdf-vazio {
   display: none;
 }
 
