@@ -448,6 +448,7 @@ export function mesclarCardShopify(existing, mapped, _shopifyUpdatedAt) {
     pedidoTeste: Boolean(existing.pedidoTeste),
     separacaoImpressaEm: existing.separacaoImpressaEm || null,
     pdfProducaoImpressoEm: existing.pdfProducaoImpressoEm || null,
+    logoSolicitadaEm: existing.logoSolicitadaEm || null,
     linhasPedido:
       Array.isArray(mapped.linhasPedido) && mapped.linhasPedido.length
         ? mapped.linhasPedido

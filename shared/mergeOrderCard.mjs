@@ -134,7 +134,19 @@ export function mergeOrderCardFields(existing, incoming) {
     linhasPedido: mergeLinhasPedido(existing, incoming, tExist, tIn),
     separacaoImpressaEm: separacaoMaisNova(existing.separacaoImpressaEm, incoming.separacaoImpressaEm),
     pdfProducaoImpressoEm: separacaoMaisNova(existing.pdfProducaoImpressoEm, incoming.pdfProducaoImpressoEm),
+    logoSolicitadaEm: isoMaisAntiga(existing.logoSolicitadaEm, incoming.logoSolicitadaEm) || null,
   }
+}
+
+function isoMaisAntiga(a, b) {
+  const ta = Date.parse(a || '')
+  const tb = Date.parse(b || '')
+  const va = Number.isNaN(ta) ? 0 : ta
+  const vb = Number.isNaN(tb) ? 0 : tb
+  if (!va && !vb) return undefined
+  if (!va) return b || undefined
+  if (!vb) return a || undefined
+  return va <= vb ? a || undefined : b || undefined
 }
 
 function separacaoMaisNova(a, b) {

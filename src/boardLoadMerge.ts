@@ -3,6 +3,17 @@ import { dedupeBoardCards } from './dedupeBoardCards'
 import { contagemPedidos, mergeBoardAddingMissingPedidosOnly } from './pedidosPolicy'
 import { loadPedidosExcluidosIds } from './pedidosExcluidosLocal'
 
+function isoMaisAntiga(a: string | null | undefined, b: string | null | undefined): string | undefined {
+  const ta = Date.parse(a || '')
+  const tb = Date.parse(b || '')
+  const va = Number.isNaN(ta) ? 0 : ta
+  const vb = Number.isNaN(tb) ? 0 : tb
+  if (!va && !vb) return undefined
+  if (!va) return b || undefined
+  if (!vb) return a || undefined
+  return va <= vb ? a || undefined : b || undefined
+}
+
 function separacaoMaisNova(a: string | null | undefined, b: string | null | undefined): string | null {
   const ta = Date.parse(a || '')
   const tb = Date.parse(b || '')
@@ -71,6 +82,7 @@ export function mergeBoardLoggedInFromServer(
         controleQualidade: gravado.controleQualidade ?? null,
         separacaoImpressaEm: separacaoMaisNova(c.separacaoImpressaEm, gravado.separacaoImpressaEm),
         pdfProducaoImpressoEm: separacaoMaisNova(c.pdfProducaoImpressoEm, gravado.pdfProducaoImpressoEm),
+        logoSolicitadaEm: isoMaisAntiga(c.logoSolicitadaEm, gravado.logoSolicitadaEm) ?? null,
         ...logosDoQuadroGravado(c, gravado),
       }
     }),

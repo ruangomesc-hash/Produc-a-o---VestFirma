@@ -32,6 +32,7 @@ type Props = {
   onAbrirPdfLote?: (colunaId: string) => void
   onGerarPdfLogo?: (card: OrderCard) => void
   onGerarPdfAplicacao?: (card: OrderCard) => void
+  onSolicitarLogo?: (card: OrderCard) => void
   dragEnabled?: boolean
   highlightPedidoId?: string | null
 }
@@ -63,6 +64,7 @@ export function KanbanBoard({
   onAbrirPdfLote,
   onGerarPdfLogo,
   onGerarPdfAplicacao,
+  onSolicitarLogo,
   dragEnabled = true,
   highlightPedidoId = null,
 }: Props) {
@@ -234,6 +236,7 @@ export function KanbanBoard({
       onAbrirPdfLote={onAbrirPdfLote}
       onGerarPdfLogo={onGerarPdfLogo}
       onGerarPdfAplicacao={onGerarPdfAplicacao}
+      onSolicitarLogo={onSolicitarLogo}
       highlightPedidoId={highlightPedidoId}
     />
   )

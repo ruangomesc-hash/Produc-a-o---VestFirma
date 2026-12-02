@@ -1,4 +1,23 @@
-/** Encaixa a imagem no quadro sem esticar — igual aos cards (object-fit: contain). */
+/** Padrão da ficha: A4 a 96 CSS px, igual em celular, tablet e computador. */
+export const PDF_PX_POR_MM = 96 / 25.4
+export const PDF_FOLHA_LARGURA_PX = Math.round(210 * PDF_PX_POR_MM)
+
+function pxMm(mm) {
+  return Math.round(Number(mm) * PDF_PX_POR_MM)
+}
+
+/** Área interna do quadro (sem padding) — não usa a tela do aparelho. */
+export const PDF_QUADROS = {
+  preview: {
+    maxW: PDF_FOLHA_LARGURA_PX - pxMm(13) * 2 - pxMm(4) * 2,
+    maxH: pxMm(65) - pxMm(4) * 2,
+  },
+  miniatura: {
+    maxW: pxMm(27) - pxMm(2) * 2,
+    maxH: pxMm(24) - pxMm(2) * 2,
+  },
+}
+
 export function caixaContain(naturalW, naturalH, maxW, maxH) {
   const w = Number(naturalW) || 0
   const h = Number(naturalH) || 0
@@ -13,20 +32,10 @@ export function caixaContain(naturalW, naturalH, maxW, maxH) {
   }
 }
 
-function caixaDoQuadro(el) {
-  const parent = el.parentElement
-  if (parent) {
-    const cs = getComputedStyle(parent)
-    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
-    const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
-    const w = Math.max(1, Math.round(parent.clientWidth - padX))
-    const h = Math.max(1, Math.round(parent.clientHeight - padY))
-    if (w && h) return { maxW: w, maxH: h }
-  }
-  return {
-    maxW: Math.round(el.clientWidth || el.naturalWidth || 0),
-    maxH: Math.round(el.clientHeight || el.naturalHeight || 0),
-  }
+export function quadroPadraoDaImagem(el) {
+  if (el?.closest?.('.logos-pdf-preview')) return { ...PDF_QUADROS.preview }
+  if (el?.closest?.('.logos-pdf-miniatura')) return { ...PDF_QUADROS.miniatura }
+  return { ...PDF_QUADROS.preview }
 }
 
 async function bitmapDesenhavel(img) {
@@ -49,7 +58,7 @@ async function bitmapDesenhavel(img) {
   }
 }
 
-/** html2canvas estica a foto no box do elemento; pintamos contain no bitmap para o estique virar identidade. */
+/** html2canvas estica a foto no box; o bitmap já vai contain no tamanho A4 fixo. */
 export async function aplicarContainNaImagem(img) {
   if (!img || img.dataset?.pdfContain === '1') return
   if (img.decode) {
@@ -61,7 +70,7 @@ export async function aplicarContainNaImagem(img) {
   }
   const nw = img.naturalWidth || 0
   const nh = img.naturalHeight || 0
-  const { maxW, maxH } = caixaDoQuadro(img)
+  const { maxW, maxH } = quadroPadraoDaImagem(img)
   if (!nw || !nh || !maxW || !maxH) return
 
   const scale = 2

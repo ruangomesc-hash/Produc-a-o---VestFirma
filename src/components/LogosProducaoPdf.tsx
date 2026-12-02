@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { baixarZip, nomesArquivoUnicos, pdfDaFolha } from '../baixarFichasPdf'
-import { ajustarImagensDaFolha } from '../../shared/pdfImagens.mjs'
+import { baixarArquivos, baixarZip, nomesArquivoUnicos, pdfDaFolha } from '../baixarFichasPdf'
 import { contarLogosDoPedido, dataPedidoImpressao, nomeArquivoPdfPedido, nomeArquivoZipPedidos, resumoPecasPdf } from '../logosProducao'
 import { linhasResumoDoPedido, quantidadeExibidaComResumo } from '../pedidoResumo'
 import type { OrderCard } from '../types'
@@ -178,58 +177,19 @@ export function LogosProducaoPdf({
   comResumo?: boolean
   onClose: () => void
 }) {
-  const varios = cards.length > 1
   const [status, setStatus] = useState('')
   const chave = cards.map((card) => card.id).join(',')
   const fechar = useRef(onClose)
   fechar.current = onClose
 
   useEffect(() => {
-    if (varios) return
-    const tituloAntes = document.title
-    document.title = nomeArquivoPdfPedido(cards[0]?.numeroPedido)
-    let cancelado = false
-    let jaImprimiu = false
-    const imprimir = () => {
-      if (cancelado || jaImprimiu) return
-      jaImprimiu = true
-      void (async () => {
-        if (root) await ajustarImagensDaFolha(root)
-        if (!cancelado) window.print()
-      })()
-    }
-    const root = document.getElementById('logos-pdf-print')
-    const imgs = [...(root?.querySelectorAll('img') ?? [])]
-    const pendentes = imgs.filter((img) => !img.complete)
-    const aoCarregar = () => {
-      if (pendentes.every((img) => img.complete)) imprimir()
-    }
-    pendentes.forEach((img) => {
-      img.addEventListener('load', aoCarregar)
-      img.addEventListener('error', aoCarregar)
-    })
-    const quadro = pendentes.length === 0 ? requestAnimationFrame(imprimir) : 0
-    const limite = window.setTimeout(imprimir, 2500)
-    const fim = () => fechar.current()
-    window.addEventListener('afterprint', fim)
-    return () => {
-      cancelado = true
-      if (quadro) cancelAnimationFrame(quadro)
-      window.clearTimeout(limite)
-      pendentes.forEach((img) => {
-        img.removeEventListener('load', aoCarregar)
-        img.removeEventListener('error', aoCarregar)
-      })
-      window.removeEventListener('afterprint', fim)
-      document.title = tituloAntes
-    }
-  }, [cards, chave, varios])
-
-  useEffect(() => {
-    if (!varios) return
     let cancelado = false
     const baixar = async () => {
-      setStatus(`Preparando ${cards.length} PDFs para o arquivo…`)
+      setStatus(
+        cards.length > 1
+          ? `Preparando ${cards.length} PDFs para o arquivo…`
+          : 'Preparando PDF no padrão A4…',
+      )
       const root = document.getElementById('logos-pdf-print')
       const imgs = [...(root?.querySelectorAll('img') ?? [])]
       await Promise.race([
@@ -247,7 +207,6 @@ export function LogosProducaoPdf({
         new Promise((resolve) => window.setTimeout(resolve, 2500)),
       ])
       if (cancelado || !root) return
-      await ajustarImagensDaFolha(root)
       const folhas = [...root.querySelectorAll<HTMLElement>('.logos-pdf-folha')]
       const prontos: { nome: string; blob: Blob }[] = []
       for (let i = 0; i < folhas.length; i += 1) {
@@ -269,28 +228,35 @@ export function LogosProducaoPdf({
         return
       }
       const nomes = nomesArquivoUnicos(prontos.map((item) => item.nome))
-      setStatus('Baixando o arquivo com os PDFs…')
-      await baixarZip(
-        nomeArquivoZipPedidos(cards.map((card) => card.numeroPedido)),
-        prontos.map((item, index) => ({ nome: nomes[index], blob: item.blob })),
-      )
+      const arquivos = prontos.map((item, index) => ({ nome: nomes[index], blob: item.blob }))
+      setStatus('Baixando…')
+      if (arquivos.length === 1) baixarArquivos(arquivos)
+      else {
+        await baixarZip(
+          nomeArquivoZipPedidos(cards.map((card) => card.numeroPedido)),
+          arquivos,
+        )
+      }
       if (!cancelado) fechar.current()
     }
     void baixar()
     return () => {
       cancelado = true
     }
-  }, [cards.length, chave, varios])
+  }, [cards, chave])
 
   return createPortal(
     <>
-      {varios ? (
-        <p className="logos-pdf-fila" role="status">
-          {status || `Preparando ${cards.length} PDFs para o arquivo…`}
-        </p>
-      ) : null}
+      <p className="logos-pdf-fila" role="status">
+        <span>
+          {status ||
+            (cards.length > 1
+              ? `Preparando ${cards.length} PDFs para o arquivo…`
+              : 'Preparando PDF no padrão A4…')}
+        </span>
+      </p>
       <div
-        className={`separacao-print logos-pdf-print${varios ? ' logos-pdf-print--baixar' : ''}`}
+        className="separacao-print logos-pdf-print logos-pdf-print--baixar"
         id="logos-pdf-print"
         aria-hidden="true"
       >

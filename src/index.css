@@ -2089,6 +2089,33 @@ body.vestfirma-tv .pwa-install-banner {
   border: 1px solid rgba(248, 113, 113, 0.45);
 }
 
+.column-prazo-stat.logo-aguardando {
+  color: #fde68a;
+  background: rgba(232, 185, 35, 0.18);
+  border: 1px solid rgba(232, 185, 35, 0.4);
+}
+
+.column-prazo-stat.logo-solicitada {
+  color: #99f6e4;
+  background: rgba(20, 184, 166, 0.18);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+}
+
+.card-logo-solicitada-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  background: rgba(20, 184, 166, 0.22);
+  color: #99f6e4;
+  border: 1px solid rgba(45, 212, 191, 0.4);
+}
+
 .column-delete-confirm {
   display: flex;
   flex-direction: column;
@@ -2122,6 +2149,14 @@ body.vestfirma-tv .pwa-install-banner {
   padding: 0.45rem;
   border-radius: 0.7rem;
   background: rgba(15, 23, 42, 0.28);
+}
+
+.cq-grupo--logo-aguardar {
+  border: 1px solid rgba(232, 185, 35, 0.35);
+}
+
+.cq-grupo--logo-solicitada {
+  border: 1px solid rgba(45, 212, 191, 0.35);
 }
 
 .cq-grupo-titulo {
@@ -2587,16 +2622,23 @@ body.vestfirma-tv .pwa-install-banner {
 
 .logos-pdf-fila {
   position: fixed;
+  inset: 0;
   z-index: 80;
-  top: 0.75rem;
-  left: 50%;
-  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   margin: 0;
+  padding: 0.75rem;
+  background: rgba(20, 20, 20, 0.72);
+  color: #f5c400;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.logos-pdf-fila span {
   padding: 0.55rem 0.8rem;
   border-radius: 999px;
   background: #141414;
-  color: #f5c400;
-  font-weight: 700;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
@@ -2607,15 +2649,30 @@ body.vestfirma-tv .pwa-install-banner {
 .separacao-print.logos-pdf-print--baixar {
   display: block;
   position: fixed;
-  left: -12000px;
+  left: 0;
   top: 0;
   width: 794px;
+  max-width: 794px;
+  z-index: 70;
+  pointer-events: none;
   background: #fff;
 }
 
 .logos-pdf-print--baixar .logos-pdf-folha {
   width: 794px;
   max-width: none;
+}
+
+.logos-pdf-print--baixar .logos-pdf-preview {
+  height: 246px;
+  padding: 15px;
+}
+
+.logos-pdf-print--baixar .logos-pdf-miniatura a,
+.logos-pdf-print--baixar .logos-pdf-miniatura-vazia {
+  width: 102px;
+  height: 91px;
+  padding: 8px;
 }
 
 @page {

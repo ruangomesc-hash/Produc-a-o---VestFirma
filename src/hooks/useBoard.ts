@@ -883,6 +883,49 @@ export function useBoard() {
     [persist],
   )
 
+  const marcarLogoSolicitada = useCallback(
+    (cardId: string) => {
+      const current = boardRef.current
+      const alvo = current.cards.find((c) => c.id === cardId)
+      if (!alvo || !vendedorLogadoPodeCard(current, alvo)) return
+      if (alvo.columnId !== 'pedido-feito') return
+      if (alvo.logoSolicitadaEm) return
+      const now = new Date().toISOString()
+      const autor = getAuditActor()
+      const updated: OrderCard = {
+        ...alvo,
+        logoSolicitadaEm: now,
+        historicoEtapa: [
+          ...(alvo.historicoEtapa ?? []),
+          {
+            id: `logo-solicitada-${cardId}-${now}`,
+            tipo: 'logo',
+            columnId: alvo.columnId,
+            columnTitle: tituloColuna(current, alvo.columnId),
+            at: now,
+            detalhe: 'Solicitou a logo no WhatsApp do cliente',
+            autorNome: autor?.user,
+            autorEmail: autor?.email,
+            autorRole: autor?.role,
+          },
+        ],
+      }
+      const nextBoard = {
+        ...current,
+        cards: current.cards.map((c) => (c.id === cardId ? updated : c)),
+      }
+      boardRef.current = nextBoard
+      setBoard(nextBoard)
+      persist(nextBoard, { immediate: true })
+      recordAudit({
+        action: 'pedido.logo-solicitada',
+        summary: `Pedido ${alvo.numeroPedido}: solicitou a logo no WhatsApp`,
+        meta: { cardId },
+      })
+    },
+    [persist],
+  )
+
   const marcarControleQualidade = useCallback((cardId: string, marca: MarcaControleQualidade) => {
     const current = boardRef.current
     const alvo = current.cards.find((c) => c.id === cardId)
@@ -1212,5 +1255,6 @@ export function useBoard() {
     marcarControleQualidade,
     marcarSeparacaoImpressa,
     marcarPdfProducaoImpresso,
+    marcarLogoSolicitada,
   }
 }

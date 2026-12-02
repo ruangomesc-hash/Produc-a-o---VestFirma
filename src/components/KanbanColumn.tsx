@@ -9,6 +9,7 @@ import {
   type MarcaControleQualidade,
 } from '../controleQualidade'
 import { etapaCanceladosExpirados, etapaDevePiscar, etapaPedidoEnviado, resumirPrazosColuna } from '../etapas'
+import { logoJaSolicitada } from '../logoSolicitada'
 import { useRelogioPrazo } from '../hooks/useRelogioPrazo'
 import type { BoardState, Column as ColumnType, OrderCard } from '../types'
 import { ConfirmModal } from './ConfirmModal'
@@ -30,6 +31,7 @@ type Props = {
   onAbrirPdfLote?: (colunaId: string) => void
   onGerarPdfLogo?: (card: OrderCard) => void
   onGerarPdfAplicacao?: (card: OrderCard) => void
+  onSolicitarLogo?: (card: OrderCard) => void
   highlightPedidoId?: string | null
 }
 
@@ -49,6 +51,7 @@ export function KanbanColumn({
   onAbrirPdfLote,
   onGerarPdfLogo,
   onGerarPdfAplicacao,
+  onSolicitarLogo,
   highlightPedidoId = null,
 }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id })
@@ -67,6 +70,7 @@ export function KanbanColumn({
     column.id === COLUNA_CANCELADOS_EXPIRADOS_ID || etapaCanceladosExpirados(column.id, column.title)
   const resumoPrazos = resumirPrazosColuna(column.id, column.title, cards, agora)
 
+  const colunaPedidoFeito = column.id === COLUNA_PEDIDO_FEITO_ID
   const colunaQualidade = column.id === COLUNA_CONTROLE_QUALIDADE_ID
   const gruposQualidade = colunaQualidade
     ? [
@@ -84,6 +88,23 @@ export function KanbanColumn({
           id: 'retrabalho',
           titulo: textoMarcaControleQualidade('retrabalho'),
           lista: cards.filter((card) => card.controleQualidade === 'retrabalho'),
+        },
+      ]
+    : null
+
+  const gruposPedidoFeito = colunaPedidoFeito
+    ? [
+        {
+          id: 'aguardar',
+          titulo: 'Aguardando envio',
+          classe: 'cq-grupo--logo-aguardar',
+          lista: cards.filter((card) => !logoJaSolicitada(card)),
+        },
+        {
+          id: 'solicitada',
+          titulo: 'Logo solicitada',
+          classe: 'cq-grupo--logo-solicitada',
+          lista: cards.filter((card) => logoJaSolicitada(card)),
         },
       ]
     : null
@@ -118,6 +139,9 @@ export function KanbanColumn({
             ? () => onGerarPdfAplicacao(card)
             : undefined
       }
+      onSolicitarLogo={
+        colunaPedidoFeito && onSolicitarLogo ? () => onSolicitarLogo(card) : undefined
+      }
     />
   )
 
@@ -151,6 +175,18 @@ export function KanbanColumn({
             <span className="column-count">
               {cards.length} pedido{cards.length === 1 ? '' : 's'} — arquivar se quiser ocultar
             </span>
+          ) : colunaPedidoFeito ? (
+            <div className="column-prazo-resumo" aria-label="Solicitação de logo na coluna">
+              <span className="column-prazo-stat logo-aguardando">
+                {gruposPedidoFeito?.[0].lista.length ?? 0} aguardando envio
+              </span>
+              <span className="column-prazo-stat logo-solicitada">
+                {gruposPedidoFeito?.[1].lista.length ?? 0}{' '}
+                {(gruposPedidoFeito?.[1].lista.length ?? 0) === 1
+                  ? 'logo solicitada'
+                  : 'logos solicitadas'}
+              </span>
+            </div>
           ) : resumoPrazos.temContagemPrazo ? (
             <div className="column-prazo-resumo" aria-label="Resumo de prazos na coluna">
               <span className="column-prazo-stat no-prazo">
@@ -199,9 +235,12 @@ export function KanbanColumn({
             Baixar PDFs
           </button>
         ) : null}
-        {gruposQualidade
-          ? gruposQualidade.map((grupo) => (
-              <section key={grupo.id} className="cq-grupo">
+        {gruposQualidade || gruposPedidoFeito
+          ? (gruposQualidade ?? gruposPedidoFeito)!.map((grupo) => (
+              <section
+                key={grupo.id}
+                className={`cq-grupo${'classe' in grupo && grupo.classe ? ` ${grupo.classe}` : ''}`}
+              >
                 <h3 className="cq-grupo-titulo">
                   {grupo.titulo}
                   <span>{grupo.lista.length}</span>

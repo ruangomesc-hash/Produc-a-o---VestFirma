@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { useEffect, useState } from 'react'
 import { etapaCanceladosExpirados, etapaDevePiscar, etapaMostraSeloWpp } from '../etapas'
 import { pedidoFaltaLogo } from '../pedidoShopify'
+import { logoJaSolicitada } from '../logoSolicitada'
 import { abrirWhatsAppSeloWpp, buildWhatsAppRedirectUrl, linkWhatsAppSeloLogo } from '../whatsappRedirect'
 import { rotuloLocalLogo } from '../logoLocal'
 import { primeiraImagemPedido } from '../pedidoImagens'
@@ -85,6 +86,7 @@ type Props = {
   onMarcarControle?: (marca: MarcaControleQualidade) => void
   onAprovarControle?: () => void
   onGerarPdfLogo?: () => void
+  onSolicitarLogo?: () => void
 }
 
 export function KanbanCard({
@@ -97,6 +99,7 @@ export function KanbanCard({
   onMarcarControle,
   onAprovarControle,
   onGerarPdfLogo,
+  onSolicitarLogo,
 }: Props) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
@@ -113,6 +116,7 @@ export function KanbanCard({
   const localLogo = rotuloLocalLogo(card.localLogo)
   const piscar = etapaDevePiscar(card.columnId, columnTitle)
   const faltaLogo = pedidoFaltaLogo(card)
+  const logoSolicitada = logoJaSolicitada(card)
   const linkLogo = faltaLogo ? linkWhatsAppSeloLogo(card) : null
   const mostraWpp = etapaMostraSeloWpp(card.columnId, columnTitle)
   const seloShopifyCancelado = etapaCanceladosExpirados(card.columnId, columnTitle)
@@ -157,11 +161,18 @@ export function KanbanCard({
                 if (!linked.ok) {
                   e.preventDefault()
                   window.alert(linked.error)
+                  return
                 }
+                onSolicitarLogo?.()
               }}
             >
-              Solicitar logo
+              {logoSolicitada ? 'Enviar de novo' : 'Solicitar logo'}
             </a>
+          ) : null}
+          {faltaLogo && logoSolicitada ? (
+            <span className="card-logo-solicitada-tag" title="Mensagem de logo já enviada ao cliente">
+              Logo solicitada
+            </span>
           ) : null}
           {mostraWpp ? (
             <button

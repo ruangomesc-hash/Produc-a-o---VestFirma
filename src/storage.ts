@@ -132,6 +132,7 @@ function normalizeCard(
         ? raw.shopifyPedidoStatus
         : null,
     pedidoTeste: Boolean(raw.pedidoTeste),
+    logoSolicitadaEm: dataSeparacaoImpressa(raw.logoSolicitadaEm),
   }
 }
 

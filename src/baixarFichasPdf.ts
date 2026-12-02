@@ -1,6 +1,6 @@
-/** Gera um PDF A4 a partir da ficha já desenhada. O lote sai num ZIP, um PDF por pedido. */
+/** Gera um PDF A4 a partir da ficha já desenhada. Um pedido baixa o PDF; o lote sai num ZIP. */
 
-import { ajustarImagensDaFolha } from '../shared/pdfImagens.mjs'
+import { ajustarImagensDaFolha, PDF_FOLHA_LARGURA_PX } from '../shared/pdfImagens.mjs'
 import { zipArquivos } from '../shared/zipArquivos.mjs'
 
 export function nomesArquivoUnicos(nomes: string[]) {
@@ -24,6 +24,7 @@ export async function pdfDaFolha(folha: HTMLElement) {
   await ajustarImagensDaFolha(folha)
   const canvas = await html2canvas(folha, {
     scale: 2,
+    windowWidth: PDF_FOLHA_LARGURA_PX,
     useCORS: true,
     backgroundColor: '#ffffff',
     logging: false,
@@ -46,10 +47,14 @@ export async function pdfDaFolha(folha: HTMLElement) {
   return pdf.output('blob')
 }
 
+export function baixarArquivos(arquivos: { nome: string; blob: Blob }[]) {
+  baixarBlobs(arquivos)
+}
+
 export async function baixarZip(nome: string, arquivos: { nome: string; blob: Blob }[]) {
   const blob = await zipArquivos(arquivos)
   const arquivo = nome.toLowerCase().endsWith('.zip') ? nome : `${nome}.zip`
-  baixarBlobs([{ nome: arquivo, blob }])
+  baixarArquivos([{ nome: arquivo, blob }])
 }
 
 function baixarBlobs(arquivos: { nome: string; blob: Blob }[]) {

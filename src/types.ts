@@ -108,6 +108,8 @@ export interface OrderCard {
   shopifyPedidoStatus?: 'cancelado' | 'expirado' | null
   /** Pedido de teste: sem obrigatoriedade de logo; vai para Cancelados / expirados. */
   pedidoTeste?: boolean
+  /** Quando a equipe pediu a logo no WhatsApp. O pedido permanece em Pedido feito. */
+  logoSolicitadaEm?: string | null
 }
 
 export interface Column {
@@ -135,6 +137,7 @@ export type CardFormData = Omit<
   | 'shopifyOrderId'
   | 'shopifyOrderName'
   | 'shopifyPedidoStatus'
+  | 'logoSolicitadaEm'
 >
 
 export function nomeVendedor(board: BoardState, vendedorId: string | null): string | null {

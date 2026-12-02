@@ -191,6 +191,7 @@ function AuthenticatedApp({ session, onLogout }: AuthenticatedProps) {
     marcarControleQualidade,
     marcarSeparacaoImpressa,
     marcarPdfProducaoImpresso,
+    marcarLogoSolicitada,
     updateVendedorContato,
     upsertVendedorFromManagedUser,
     upsertVendedorFromSession,
@@ -837,6 +838,7 @@ function AuthenticatedApp({ session, onLogout }: AuthenticatedProps) {
             setPdfComResumo(true)
             setPdfLogoPedidos([card])
           }}
+          onSolicitarLogo={(card) => marcarLogoSolicitada(card.id)}
         />
         </div>
       ) : view === 'visao' ? (
