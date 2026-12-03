@@ -1,5 +1,7 @@
 import { ordenarColunasComControleQualidade } from './controleQualidade'
 import {
+  COLUNA_ETAPA_LOGO_SOLICITADA_ID,
+  COLUNA_ETAPA_LOGO_SOLICITADA_TITLE,
   COLUNA_PEDIDO_FEITO_ID,
   COLUNA_PREVIEW_EM_ANDAMENTO_ID,
   DEFAULT_BOARD,
@@ -45,6 +47,10 @@ function aplicarTitulosPadraoColunas(columns: Column[]): Column[] {
         return { ...c, title: 'Logos liberadas para produção' }
       }
     }
+    if (c.id === COLUNA_ETAPA_LOGO_SOLICITADA_ID) {
+      const t = String(c.title || '').trim()
+      if (!t) return { ...c, title: COLUNA_ETAPA_LOGO_SOLICITADA_TITLE }
+    }
     if (c.id === COLUNA_PREVIEW_EM_ANDAMENTO_ID) {
       const t = String(c.title || '').trim()
       if (!t) return { ...c, title: 'Preview em andamento' }
@@ -67,7 +73,12 @@ export function inserirColunaAntesDePedidoEnviado(columns: Column[], nova: Colum
 
 function posicionarFluxoInicial(columns: Column[]): Column[] {
   const list = [...columns]
-  const ids = [COLUNA_PEDIDO_FEITO_ID, COLUNA_PREVIEW_EM_ANDAMENTO_ID, 'logos-recebidas']
+  const ids = [
+    COLUNA_PEDIDO_FEITO_ID,
+    COLUNA_ETAPA_LOGO_SOLICITADA_ID,
+    COLUNA_PREVIEW_EM_ANDAMENTO_ID,
+    'logos-recebidas',
+  ]
   const extraidas: Column[] = []
   for (const id of ids) {
     const idx = list.findIndex((c) => c.id === id)

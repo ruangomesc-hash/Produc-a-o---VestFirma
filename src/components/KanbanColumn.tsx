@@ -1,6 +1,11 @@
 import { useDroppable } from '@dnd-kit/core'
 import { useState } from 'react'
-import { COLUNA_NOVO_PEDIDO_ID, COLUNA_PEDIDO_FEITO_ID, COLUNA_PREVIEW_EM_ANDAMENTO_ID } from '../defaultBoard'
+import {
+  COLUNA_ETAPA_LOGO_SOLICITADA_ID,
+  COLUNA_NOVO_PEDIDO_ID,
+  COLUNA_PEDIDO_FEITO_ID,
+  COLUNA_PREVIEW_EM_ANDAMENTO_ID,
+} from '../defaultBoard'
 import { COLUNA_CANCELADOS_EXPIRADOS_ID, COLUNA_PEDIDO_ENVIADO_ID } from '../boardColumns'
 import {
   COLUNA_CONTROLE_QUALIDADE_ID,
@@ -9,7 +14,6 @@ import {
   type MarcaControleQualidade,
 } from '../controleQualidade'
 import { etapaCanceladosExpirados, etapaDevePiscar, etapaPedidoEnviado, resumirPrazosColuna } from '../etapas'
-import { logoJaSolicitada } from '../logoSolicitada'
 import { useRelogioPrazo } from '../hooks/useRelogioPrazo'
 import type { BoardState, Column as ColumnType, OrderCard } from '../types'
 import { ConfirmModal } from './ConfirmModal'
@@ -92,23 +96,6 @@ export function KanbanColumn({
       ]
     : null
 
-  const gruposPedidoFeito = colunaPedidoFeito
-    ? [
-        {
-          id: 'aguardar',
-          titulo: 'Aguardando envio',
-          classe: 'cq-grupo--logo-aguardar',
-          lista: cards.filter((card) => !logoJaSolicitada(card)),
-        },
-        {
-          id: 'solicitada',
-          titulo: 'Logo solicitada',
-          classe: 'cq-grupo--logo-solicitada',
-          lista: cards.filter((card) => logoJaSolicitada(card)),
-        },
-      ]
-    : null
-
   const destinoTitulo = board.columns.find((c) => c.id !== column.id)?.title ?? 'a primeira etapa'
   const deleteMessage =
     cards.length > 0
@@ -147,7 +134,7 @@ export function KanbanColumn({
 
   return (
     <section
-      className={`kanban-column ${isOver ? 'over' : ''} ${colunaLogistica ? 'column-logistica' : ''} ${colunaEnviado ? 'column-pedido-enviado' : ''} ${colunaCancelados ? 'column-cancelados-expirados' : ''} ${colunaQualidade ? 'column-controle-qualidade' : ''} ${column.id === COLUNA_PEDIDO_FEITO_ID ? 'column-pedido-feito' : ''} ${column.id === COLUNA_PREVIEW_EM_ANDAMENTO_ID ? 'column-preview-andamento' : ''}`}
+      className={`kanban-column ${isOver ? 'over' : ''} ${colunaLogistica ? 'column-logistica' : ''} ${colunaEnviado ? 'column-pedido-enviado' : ''} ${colunaCancelados ? 'column-cancelados-expirados' : ''} ${colunaQualidade ? 'column-controle-qualidade' : ''} ${column.id === COLUNA_PEDIDO_FEITO_ID ? 'column-pedido-feito' : ''} ${column.id === COLUNA_ETAPA_LOGO_SOLICITADA_ID ? 'column-logo-solicitada' : ''} ${column.id === COLUNA_PREVIEW_EM_ANDAMENTO_ID ? 'column-preview-andamento' : ''}`}
     >
       <ConfirmModal
         open={confirmDeleteOpen}
@@ -175,18 +162,6 @@ export function KanbanColumn({
             <span className="column-count">
               {cards.length} pedido{cards.length === 1 ? '' : 's'} — arquivar se quiser ocultar
             </span>
-          ) : colunaPedidoFeito ? (
-            <div className="column-prazo-resumo" aria-label="Solicitação de logo na coluna">
-              <span className="column-prazo-stat logo-aguardando">
-                {gruposPedidoFeito?.[0].lista.length ?? 0} aguardando envio
-              </span>
-              <span className="column-prazo-stat logo-solicitada">
-                {gruposPedidoFeito?.[1].lista.length ?? 0}{' '}
-                {(gruposPedidoFeito?.[1].lista.length ?? 0) === 1
-                  ? 'logo solicitada'
-                  : 'logos solicitadas'}
-              </span>
-            </div>
           ) : resumoPrazos.temContagemPrazo ? (
             <div className="column-prazo-resumo" aria-label="Resumo de prazos na coluna">
               <span className="column-prazo-stat no-prazo">
@@ -235,12 +210,9 @@ export function KanbanColumn({
             Baixar PDFs
           </button>
         ) : null}
-        {gruposQualidade || gruposPedidoFeito
-          ? (gruposQualidade ?? gruposPedidoFeito)!.map((grupo) => (
-              <section
-                key={grupo.id}
-                className={`cq-grupo${'classe' in grupo && grupo.classe ? ` ${grupo.classe}` : ''}`}
-              >
+        {gruposQualidade
+          ? gruposQualidade.map((grupo) => (
+              <section key={grupo.id} className="cq-grupo">
                 <h3 className="cq-grupo-titulo">
                   {grupo.titulo}
                   <span>{grupo.lista.length}</span>

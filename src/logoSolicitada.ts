@@ -1,11 +1,22 @@
-import type { OrderCard } from './types'
+import type { BoardState, OrderCard } from './types'
+import {
+  aplicarEtapaLogoSolicitada as aplicarEtapaLogoSolicitadaJs,
+  COLUNA_ETAPA_LOGO_SOLICITADA_ID as idColuna,
+  COLUNA_ETAPA_LOGO_SOLICITADA_TITLE as tituloColuna,
+  logoJaSolicitada as logoJaSolicitadaJs,
+} from '../shared/logoSolicitada.mjs'
+
+export const COLUNA_ETAPA_LOGO_SOLICITADA_ID = idColuna
+export const COLUNA_ETAPA_LOGO_SOLICITADA_TITLE = tituloColuna
 
 export function logoJaSolicitada(
   card: Pick<OrderCard, 'logoSolicitadaEm'> | null | undefined,
 ): boolean {
-  const em = card?.logoSolicitadaEm
-  if (typeof em !== 'string' || !em.trim()) return false
-  return !Number.isNaN(Date.parse(em))
+  return logoJaSolicitadaJs(card)
+}
+
+export function aplicarEtapaLogoSolicitada(board: BoardState): { board: BoardState; changed: boolean } {
+  return aplicarEtapaLogoSolicitadaJs(board) as { board: BoardState; changed: boolean }
 }
 
 export function isoMaisAntiga(a: string | null | undefined, b: string | null | undefined): string | undefined {

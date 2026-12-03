@@ -59,6 +59,19 @@ test('leva logo solicitada para controle de qualidade e mantém os pedidos', () 
   assert.equal(segundo.board.cards.length, cards.length)
 })
 
+test('coluna nova logo-solicitada ao lado de Pedido feito não vai para controle de qualidade', () => {
+  const resultado = aplicarControleQualidade({
+    columns: [
+      { id: 'pedido-feito', title: 'Pedido feito' },
+      { id: 'logo-solicitada', title: 'Logo solicitada' },
+      { id: 'disponiveis-aplicacao', title: 'Disponíveis para aplicação' },
+    ],
+    cards: [card('z', 'logo-solicitada')],
+  })
+  assert.equal(resultado.board.cards[0].columnId, 'logo-solicitada')
+  assert.equal(resultado.board.columns.some((col) => col.id === 'logo-solicitada'), true)
+})
+
 test('reconhece a coluna pelo título e pelo id mesmo sem a coluna', () => {
   const porTitulo = aplicarControleQualidade({
     columns: [{ id: 'custom-logo', title: 'Logos solicitadas' }, { id: 'disponiveis-aplicacao', title: 'Disponíveis para aplicação' }],

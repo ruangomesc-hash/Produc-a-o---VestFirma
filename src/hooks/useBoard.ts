@@ -22,6 +22,7 @@ import { getAuditActor } from '../auditContext'
 import { recordAudit } from '../auditLog'
 import { loadBoard, normalizeBoard, saveBoard, type SaveBoardResult } from '../storage'
 import { COLUNA_CANCELADOS_EXPIRADOS_ID, ensureBoardColumns } from '../boardColumns'
+import { COLUNA_ETAPA_LOGO_SOLICITADA_ID, COLUNA_PEDIDO_FEITO_ID } from '../defaultBoard'
 import { COLUNA_CONTROLE_QUALIDADE_ID, textoMarcaControleQualidade, type MarcaControleQualidade } from '../controleQualidade'
 import { mergeBoardPreservingPedidos, contagemPedidos } from '../pedidosPolicy'
 import { boardTemPedidosAlemDoServidor, mergeBoardLoggedInFromServer } from '../boardLoadMerge'
@@ -888,28 +889,42 @@ export function useBoard() {
       const current = boardRef.current
       const alvo = current.cards.find((c) => c.id === cardId)
       if (!alvo || !vendedorLogadoPodeCard(current, alvo)) return
-      if (alvo.columnId !== 'pedido-feito') return
-      if (alvo.logoSolicitadaEm) return
+      if (alvo.columnId !== COLUNA_PEDIDO_FEITO_ID && alvo.columnId !== COLUNA_ETAPA_LOGO_SOLICITADA_ID) {
+        return
+      }
       const now = new Date().toISOString()
       const autor = getAuditActor()
-      const updated: OrderCard = {
-        ...alvo,
-        logoSolicitadaEm: now,
-        historicoEtapa: [
-          ...(alvo.historicoEtapa ?? []),
-          {
-            id: `logo-solicitada-${cardId}-${now}`,
-            tipo: 'logo',
-            columnId: alvo.columnId,
-            columnTitle: tituloColuna(current, alvo.columnId),
-            at: now,
-            detalhe: 'Solicitou a logo no WhatsApp do cliente',
-            autorNome: autor?.user,
-            autorEmail: autor?.email,
-            autorRole: autor?.role,
-          },
-        ],
+      const jaTinha = Boolean(alvo.logoSolicitadaEm)
+      const historico: HistoricoEtapaEntry[] = [...(alvo.historicoEtapa ?? [])]
+      if (!jaTinha) {
+        historico.push({
+          id: `logo-solicitada-${cardId}-${now}`,
+          tipo: 'logo',
+          columnId: alvo.columnId,
+          columnTitle: tituloColuna(current, alvo.columnId),
+          at: now,
+          detalhe: 'Solicitou a logo no WhatsApp do cliente',
+          autorNome: autor?.user,
+          autorEmail: autor?.email,
+          autorRole: autor?.role,
+        })
       }
+      const destino = COLUNA_ETAPA_LOGO_SOLICITADA_ID
+      const mudaColuna = alvo.columnId !== destino
+      const comPedido = {
+        ...alvo,
+        logoSolicitadaEm: alvo.logoSolicitadaEm || now,
+        historicoEtapa: historico,
+      }
+      const updated: OrderCard = mudaColuna
+        ? {
+            ...comPedido,
+            columnId: destino,
+            etapaDesde: now,
+            historicoEtapa: registrarMudancaEtapa(comPedido, current, destino, now),
+          }
+        : comPedido
+      if (!mudaColuna && jaTinha) return
       const nextBoard = {
         ...current,
         cards: current.cards.map((c) => (c.id === cardId ? updated : c)),
@@ -917,10 +932,13 @@ export function useBoard() {
       boardRef.current = nextBoard
       setBoard(nextBoard)
       persist(nextBoard, { immediate: true })
+      if (mudaColuna) {
+        notificarSePedidoMovido(updated, nextBoard, alvo.columnId, destino)
+      }
       recordAudit({
         action: 'pedido.logo-solicitada',
         summary: `Pedido ${alvo.numeroPedido}: solicitou a logo no WhatsApp`,
-        meta: { cardId },
+        meta: { cardId, columnId: updated.columnId },
       })
     },
     [persist],

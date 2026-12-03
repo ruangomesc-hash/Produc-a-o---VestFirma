@@ -2,6 +2,12 @@ export const TAG_MENSAGEM_WPP = 'wpp-atraso'
 
 export const ETAPAS_MENSAGEM_WPP = [
   {
+    id: 'logo-solicitada',
+    title: 'Logo solicitada',
+    texto:
+      'Olá, {cliente}! Tudo bem?\nAqui é da VestFirma. Já pedimos a logo do pedido {pedido} e essa etapa passou do prazo.\nPode nos enviar a arte por aqui, por favor?',
+  },
+  {
     id: 'preview-em-andamento',
     title: 'Preview em andamento',
     texto:

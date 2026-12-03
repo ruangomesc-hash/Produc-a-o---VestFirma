@@ -10,6 +10,10 @@ const col = (id: string, title: string) => ({ id, title })
 /** Pedidos da Shopify entram aqui — ainda sem logo. */
 export const COLUNA_PEDIDO_FEITO_ID = 'pedido-feito'
 
+/** Ao lado de Pedido feito — WhatsApp pedindo a logo já foi enviado. */
+export const COLUNA_ETAPA_LOGO_SOLICITADA_ID = 'logo-solicitada'
+export const COLUNA_ETAPA_LOGO_SOLICITADA_TITLE = 'Logo solicitada'
+
 /** Depois de Pedido feito — preview da arte em andamento. */
 export const COLUNA_PREVIEW_EM_ANDAMENTO_ID = 'preview-em-andamento'
 
@@ -26,6 +30,7 @@ export function colunaParaNovoPedido(board: BoardState): string {
 export const DEFAULT_BOARD: BoardState = {
   columns: [
     col(COLUNA_PEDIDO_FEITO_ID, 'Pedido feito'),
+    col(COLUNA_ETAPA_LOGO_SOLICITADA_ID, COLUNA_ETAPA_LOGO_SOLICITADA_TITLE),
     col(COLUNA_PREVIEW_EM_ANDAMENTO_ID, 'Preview em andamento'),
     col(COLUNA_NOVO_PEDIDO_ID, 'Logos liberadas para produção'),
     col('logos-producao', 'Logos em produção'),

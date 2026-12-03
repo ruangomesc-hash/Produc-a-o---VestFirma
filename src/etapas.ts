@@ -3,6 +3,7 @@ import type { OrderCard } from './types'
 
 /** Prazo máximo na etapa (horas). null = sem contagem. */
 const SLA_HORAS_POR_ID: Record<string, number> = {
+  'logo-solicitada': 24,
   'preview-em-andamento': 24,
   'logos-recebidas': 24,
   'logos-producao': 24,
@@ -12,6 +13,7 @@ const SLA_HORAS_POR_ID: Record<string, number> = {
 }
 
 const SLA_HORAS_POR_TITULO: Record<string, number> = {
+  'logo solicitada': 24,
   'preview em andamento': 24,
   'logos recebidas': 24,
   'logos liberadas para producao': 24,

@@ -1,3 +1,5 @@
+import { aplicarEtapaLogoSolicitada } from './logoSolicitada.mjs'
+
 /** Etapa única. Aprovado não fica aqui: o pedido segue para Disponíveis para aplicação. */
 export const COLUNA_CONTROLE_QUALIDADE_ID = 'controle-qualidade'
 export const COLUNA_CONTROLE_QUALIDADE_TITLE = 'Controle de qualidade'
@@ -21,6 +23,8 @@ function tituloChave(title) {
 
 export function ehColunaLogoSolicitada(column) {
   if (!column?.id) return false
+  /** Coluna nova do fluxo (ao lado de Pedido feito) — não migrar para CQ. */
+  if (column.id === 'logo-solicitada') return false
   if (column.id === COLUNA_LOGO_SOLICITADA_ID) return true
   const chave = tituloChave(column.title)
   return chave === 'logo solicitada' || chave === 'logos solicitadas'
@@ -90,8 +94,10 @@ export function aplicarControleQualidade(board) {
     columns.length !== columnsIn.length ||
     columns.some((col, index) => columnsIn[index]?.id !== col.id || columnsIn[index]?.title !== col.title)
 
+  const depoisCq = { ...board, columns, cards }
+  const depoisLogo = aplicarEtapaLogoSolicitada(depoisCq)
   return {
-    board: { ...board, columns, cards },
-    changed: cardsChanged || columnsChanged,
+    board: depoisLogo.board,
+    changed: cardsChanged || columnsChanged || depoisLogo.changed,
   }
 }

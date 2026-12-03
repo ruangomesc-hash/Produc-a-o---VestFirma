@@ -1663,6 +1663,7 @@ body.vestfirma-tv .pwa-install-banner {
 .board-scroll--fluxo .kanban-column,
 .board-scroll--fluxo .kanban-column.column-logistica,
 .board-scroll--fluxo .kanban-column.column-pedido-feito,
+.board-scroll--fluxo .kanban-column.column-logo-solicitada,
 .board-scroll--fluxo .kanban-column.column-preview-andamento {
   flex: 0 0 var(--column-width);
   min-width: var(--column-width);
@@ -1696,6 +1697,7 @@ body.vestfirma-tv .pwa-install-banner {
   .board-scroll--fluxo .kanban-column,
   .board-scroll--fluxo .kanban-column.column-logistica,
   .board-scroll--fluxo .kanban-column.column-pedido-feito,
+  .board-scroll--fluxo .kanban-column.column-logo-solicitada,
   .board-scroll--fluxo .kanban-column.column-preview-andamento,
   .board-scroll--laterais .kanban-column,
   .board-scroll--concluidos .kanban-column,
@@ -1929,6 +1931,11 @@ body.vestfirma-tv .pwa-install-banner {
 .kanban-column.column-pedido-feito {
   border: 2px solid var(--vestfirma-gold);
   box-shadow: 0 0 0 1px rgba(232, 185, 35, 0.35);
+}
+
+.kanban-column.column-logo-solicitada {
+  border: 2px solid #14b8a6;
+  box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.28);
 }
 
 .kanban-column.column-preview-andamento {

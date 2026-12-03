@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mergeOrderCardFields } from '../shared/mergeOrderCard.mjs'
+import { aplicarEtapaLogoSolicitada } from '../shared/logoSolicitada.mjs'
 
 function card(extra = {}) {
   return {
@@ -37,4 +38,21 @@ test('merge guarda a primeira solicitação de logo e não apaga', () => {
     card({ logoSolicitadaEm: '2026-12-02T18:00:00.000Z' }),
   )
   assert.equal(maisNova.logoSolicitadaEm, primeira)
+})
+
+test('pedido com WhatsApp enviado sai de Pedido feito para a coluna Logo solicitada', () => {
+  const board = {
+    columns: [
+      { id: 'pedido-feito', title: 'Pedido feito' },
+      { id: 'logo-solicitada', title: 'Logo solicitada' },
+    ],
+    cards: [
+      card({ columnId: 'pedido-feito', logoSolicitadaEm: '2026-12-02T10:00:00.000Z' }),
+      card({ id: 'p2', columnId: 'pedido-feito', numeroPedido: '1105' }),
+    ],
+  }
+  const { board: next, changed } = aplicarEtapaLogoSolicitada(board)
+  assert.equal(changed, true)
+  assert.equal(next.cards[0].columnId, 'logo-solicitada')
+  assert.equal(next.cards[1].columnId, 'pedido-feito')
 })

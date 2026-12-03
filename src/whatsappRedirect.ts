@@ -14,6 +14,12 @@ export const DEFAULT_MENSAGEM_WPP =
 
 const ETAPAS_MENSAGEM_WPP: { id: string; title: string; texto: string }[] = [
   {
+    id: 'logo-solicitada',
+    title: 'Logo solicitada',
+    texto:
+      'Olá, {cliente}! Tudo bem?\nAqui é da VestFirma. Já pedimos a logo do pedido {pedido} e essa etapa passou do prazo.\nPode nos enviar a arte por aqui, por favor?',
+  },
+  {
     id: 'preview-em-andamento',
     title: 'Preview em andamento',
     texto:

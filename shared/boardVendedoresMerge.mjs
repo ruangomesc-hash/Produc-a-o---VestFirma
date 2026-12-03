@@ -46,6 +46,7 @@ export function mergeVendedoresUnion(a, b) {
 
 const DEFAULT_COLUMNS = [
   { id: 'pedido-feito', title: 'Pedido feito' },
+  { id: 'logo-solicitada', title: 'Logo solicitada' },
   { id: 'preview-em-andamento', title: 'Preview em andamento' },
   { id: 'logos-recebidas', title: 'Logos liberadas para produção' },
   { id: 'logos-producao', title: 'Logos em produção' },
@@ -80,6 +81,10 @@ function aplicarTitulosPadraoColunas(columns) {
         return { ...c, title: 'Logos liberadas para produção' }
       }
     }
+    if (c.id === 'logo-solicitada') {
+      const t = String(c.title || '').trim()
+      if (!t) return { ...c, title: 'Logo solicitada' }
+    }
     if (c.id === 'preview-em-andamento') {
       const t = String(c.title || '').trim()
       if (!t) return { ...c, title: 'Preview em andamento' }
@@ -90,7 +95,7 @@ function aplicarTitulosPadraoColunas(columns) {
 
 function posicionarFluxoInicial(columns) {
   const list = [...columns]
-  const ids = ['pedido-feito', 'preview-em-andamento', 'logos-recebidas']
+  const ids = ['pedido-feito', 'logo-solicitada', 'preview-em-andamento', 'logos-recebidas']
   const extraidas = []
   for (const id of ids) {
     const idx = list.findIndex((c) => c.id === id)

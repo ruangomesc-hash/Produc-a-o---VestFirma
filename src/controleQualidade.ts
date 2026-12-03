@@ -1,3 +1,4 @@
+import { aplicarEtapaLogoSolicitada } from './logoSolicitada'
 import type { BoardState, Column, OrderCard } from './types'
 
 /** Etapa única. Aprovado não fica aqui: o pedido segue para Disponíveis para aplicação. */
@@ -25,6 +26,7 @@ function tituloChave(title: string) {
 
 export function ehColunaLogoSolicitada(column: { id?: string; title?: string } | null | undefined) {
   if (!column?.id) return false
+  if (column.id === 'logo-solicitada') return false
   if (column.id === COLUNA_LOGO_SOLICITADA_ID) return true
   const chave = tituloChave(column.title || '')
   return chave === 'logo solicitada' || chave === 'logos solicitadas'
@@ -100,8 +102,10 @@ export function aplicarControleQualidade(board: BoardState): { board: BoardState
     columns.length !== columnsIn.length ||
     columns.some((col, index) => columnsIn[index]?.id !== col.id || columnsIn[index]?.title !== col.title)
 
+  const depoisCq = { ...board, columns, cards: cards as OrderCard[] }
+  const depoisLogo = aplicarEtapaLogoSolicitada(depoisCq)
   return {
-    board: { ...board, columns, cards: cards as OrderCard[] },
-    changed: cardsChanged || columnsChanged,
+    board: depoisLogo.board as BoardState,
+    changed: cardsChanged || columnsChanged || depoisLogo.changed,
   }
 }
