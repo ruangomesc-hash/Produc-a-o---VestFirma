@@ -43,6 +43,18 @@ export const ETAPAS_MENSAGEM_WPP = [
     texto:
       'Olá, {cliente}! Tudo bem?\nAqui é da VestFirma. O pedido {pedido} está em aplicação e passou do prazo desta etapa.\nEstamos finalizando as peças. Se precisar de previsão ou ajuste, responda nesta conversa.',
   },
+  {
+    id: 'gerar-etiqueta-envio',
+    title: 'Gerar etiqueta de envio',
+    texto:
+      'Olá, {cliente}! Tudo bem?\nAqui é da VestFirma. O pedido {pedido} está na etapa de gerar a etiqueta de envio e passou do prazo.\nAssim que a etiqueta sair, seguimos para a logística.',
+  },
+  {
+    id: 'etiqueta-gerada',
+    title: 'Etiqueta gerada',
+    texto:
+      'Olá, {cliente}! Tudo bem?\nAqui é da VestFirma. A etiqueta do pedido {pedido} já foi gerada e essa etapa passou do prazo.\nO pedido segue para a logística para o envio.',
+  },
 ]
 
 export const DEFAULT_MENSAGEM_WPP =

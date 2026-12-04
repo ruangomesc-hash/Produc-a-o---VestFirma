@@ -17,6 +17,14 @@ export const COLUNA_ETAPA_LOGO_SOLICITADA_TITLE = 'Logo solicitada'
 /** Depois de Pedido feito — preview da arte em andamento. */
 export const COLUNA_PREVIEW_EM_ANDAMENTO_ID = 'preview-em-andamento'
 
+/** Depois da aplicação, antes da logística — gerar a etiqueta de envio. */
+export const COLUNA_GERAR_ETIQUETA_ENVIO_ID = 'gerar-etiqueta-envio'
+export const COLUNA_GERAR_ETIQUETA_ENVIO_TITLE = 'Gerar etiqueta de envio'
+
+/** Etiqueta já saiu — segue para a logística. */
+export const COLUNA_ETIQUETA_GERADA_ID = 'etiqueta-gerada'
+export const COLUNA_ETIQUETA_GERADA_TITLE = 'Etiqueta gerada'
+
 /** Única coluna onde novos pedidos manuais podem ser criados. */
 export const COLUNA_NOVO_PEDIDO_ID = 'logos-recebidas'
 
@@ -38,6 +46,8 @@ export const DEFAULT_BOARD: BoardState = {
     col(COLUNA_CONTROLE_QUALIDADE_ID, COLUNA_CONTROLE_QUALIDADE_TITLE),
     col('disponiveis-aplicacao', 'Disponíveis para aplicação'),
     col('em-aplicacao', 'Em aplicação'),
+    col(COLUNA_GERAR_ETIQUETA_ENVIO_ID, COLUNA_GERAR_ETIQUETA_ENVIO_TITLE),
+    col(COLUNA_ETIQUETA_GERADA_ID, COLUNA_ETIQUETA_GERADA_TITLE),
     col('liberado-logistica', 'Liberado para logística'),
     col('pedido-enviado', 'Pedido enviado'),
     col('cancelados-expirados', 'Pedidos cancelados / expirados'),

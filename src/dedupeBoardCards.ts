@@ -20,6 +20,8 @@ function numeroKey(card: OrderCard | undefined): string {
 function rankColunaManter(columnId: string | undefined): number {
   if (columnId === 'pedido-enviado') return 80
   if (columnId === 'liberado-logistica') return 70
+  if (columnId === 'etiqueta-gerada') return 65
+  if (columnId === 'gerar-etiqueta-envio') return 60
   if (columnId === 'em-aplicacao') return 50
   if (columnId === 'cancelados-expirados') return 15
   if (columnId === 'pedido-feito') return 0

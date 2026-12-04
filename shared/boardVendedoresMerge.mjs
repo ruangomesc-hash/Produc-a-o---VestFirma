@@ -54,6 +54,8 @@ const DEFAULT_COLUMNS = [
   { id: 'controle-qualidade', title: 'Controle de qualidade' },
   { id: 'disponiveis-aplicacao', title: 'Disponíveis para aplicação' },
   { id: 'em-aplicacao', title: 'Em aplicação' },
+  { id: 'gerar-etiqueta-envio', title: 'Gerar etiqueta de envio' },
+  { id: 'etiqueta-gerada', title: 'Etiqueta gerada' },
   { id: 'liberado-logistica', title: 'Liberado para logística' },
   { id: 'pedido-enviado', title: 'Pedido enviado' },
   { id: 'cancelados-expirados', title: 'Pedidos cancelados / expirados' },
@@ -69,7 +71,9 @@ export function ensureBoardColumns(columns) {
     }
   }
   return posicionarCanceladosDepoisDeEnviado(
-    ordenarColunasComControleQualidade(posicionarFluxoInicial(aplicarTitulosPadraoColunas(list))),
+    posicionarEtiquetaAntesDeLogistica(
+      ordenarColunasComControleQualidade(posicionarFluxoInicial(aplicarTitulosPadraoColunas(list))),
+    ),
   )
 }
 
@@ -89,6 +93,14 @@ function aplicarTitulosPadraoColunas(columns) {
       const t = String(c.title || '').trim()
       if (!t) return { ...c, title: 'Preview em andamento' }
     }
+    if (c.id === 'gerar-etiqueta-envio') {
+      const t = String(c.title || '').trim()
+      if (!t) return { ...c, title: 'Gerar etiqueta de envio' }
+    }
+    if (c.id === 'etiqueta-gerada') {
+      const t = String(c.title || '').trim()
+      if (!t) return { ...c, title: 'Etiqueta gerada' }
+    }
     return c
   })
 }
@@ -102,6 +114,19 @@ function posicionarFluxoInicial(columns) {
     if (idx >= 0) extraidas.push(...list.splice(idx, 1))
   }
   list.unshift(...extraidas)
+  return list
+}
+
+function posicionarEtiquetaAntesDeLogistica(columns) {
+  const list = [...columns]
+  const extraidas = []
+  for (const id of ['gerar-etiqueta-envio', 'etiqueta-gerada']) {
+    const idx = list.findIndex((c) => c.id === id)
+    if (idx >= 0) extraidas.push(...list.splice(idx, 1))
+  }
+  if (!extraidas.length) return list
+  const logIdx = list.findIndex((c) => c.id === 'liberado-logistica')
+  list.splice(logIdx < 0 ? list.length : logIdx, 0, ...extraidas)
   return list
 }
 

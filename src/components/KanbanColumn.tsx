@@ -2,6 +2,8 @@ import { useDroppable } from '@dnd-kit/core'
 import { useState } from 'react'
 import {
   COLUNA_ETAPA_LOGO_SOLICITADA_ID,
+  COLUNA_ETIQUETA_GERADA_ID,
+  COLUNA_GERAR_ETIQUETA_ENVIO_ID,
   COLUNA_NOVO_PEDIDO_ID,
   COLUNA_PEDIDO_FEITO_ID,
   COLUNA_PREVIEW_EM_ANDAMENTO_ID,
@@ -13,7 +15,14 @@ import {
   textoMarcaControleQualidade,
   type MarcaControleQualidade,
 } from '../controleQualidade'
-import { etapaCanceladosExpirados, etapaDevePiscar, etapaPedidoEnviado, resumirPrazosColuna } from '../etapas'
+import {
+  etapaCanceladosExpirados,
+  etapaDevePiscar,
+  etapaEtiquetaGerada,
+  etapaGerarEtiquetaEnvio,
+  etapaPedidoEnviado,
+  resumirPrazosColuna,
+} from '../etapas'
 import { useRelogioPrazo } from '../hooks/useRelogioPrazo'
 import type { BoardState, Column as ColumnType, OrderCard } from '../types'
 import { ConfirmModal } from './ConfirmModal'
@@ -68,6 +77,8 @@ export function KanbanColumn({
   }
 
   const colunaLogistica = etapaDevePiscar(column.id, column.title)
+  const colunaEtiqueta = etapaGerarEtiquetaEnvio(column.id, column.title)
+  const colunaEtiquetaGerada = etapaEtiquetaGerada(column.id, column.title)
   const colunaEnviado =
     column.id === COLUNA_PEDIDO_ENVIADO_ID || etapaPedidoEnviado(column.id, column.title)
   const colunaCancelados =
@@ -134,7 +145,7 @@ export function KanbanColumn({
 
   return (
     <section
-      className={`kanban-column ${isOver ? 'over' : ''} ${colunaLogistica ? 'column-logistica' : ''} ${colunaEnviado ? 'column-pedido-enviado' : ''} ${colunaCancelados ? 'column-cancelados-expirados' : ''} ${colunaQualidade ? 'column-controle-qualidade' : ''} ${column.id === COLUNA_PEDIDO_FEITO_ID ? 'column-pedido-feito' : ''} ${column.id === COLUNA_ETAPA_LOGO_SOLICITADA_ID ? 'column-logo-solicitada' : ''} ${column.id === COLUNA_PREVIEW_EM_ANDAMENTO_ID ? 'column-preview-andamento' : ''}`}
+      className={`kanban-column ${isOver ? 'over' : ''} ${colunaLogistica ? 'column-logistica' : ''} ${colunaEtiqueta ? 'column-etiqueta-envio' : ''} ${colunaEtiquetaGerada ? 'column-etiqueta-gerada' : ''} ${colunaEnviado ? 'column-pedido-enviado' : ''} ${colunaCancelados ? 'column-cancelados-expirados' : ''} ${colunaQualidade ? 'column-controle-qualidade' : ''} ${column.id === COLUNA_PEDIDO_FEITO_ID ? 'column-pedido-feito' : ''} ${column.id === COLUNA_ETAPA_LOGO_SOLICITADA_ID ? 'column-logo-solicitada' : ''} ${column.id === COLUNA_PREVIEW_EM_ANDAMENTO_ID ? 'column-preview-andamento' : ''} ${column.id === COLUNA_GERAR_ETIQUETA_ENVIO_ID ? 'column-etiqueta-envio' : ''} ${column.id === COLUNA_ETIQUETA_GERADA_ID ? 'column-etiqueta-gerada' : ''}`}
     >
       <ConfirmModal
         open={confirmDeleteOpen}
@@ -148,6 +159,8 @@ export function KanbanColumn({
 
       <header className="column-header">
         <div>
+          {colunaEtiqueta && <span className="column-etiqueta-badge">Etiqueta de envio</span>}
+          {colunaEtiquetaGerada && <span className="column-etiqueta-gerada-badge">Etiqueta gerada</span>}
           {colunaLogistica && <span className="column-logistica-badge">Prioridade logística</span>}
           {colunaEnviado && <span className="column-enviado-badge">Concluídos</span>}
           {colunaCancelados && <span className="column-cancelados-badge">Cancelados / expirados</span>}

@@ -10,6 +10,8 @@ const SLA_HORAS_POR_ID: Record<string, number> = {
   'logos-prontas': 24,
   'disponiveis-aplicacao': 6,
   'em-aplicacao': 4,
+  'gerar-etiqueta-envio': 6,
+  'etiqueta-gerada': 4,
 }
 
 const SLA_HORAS_POR_TITULO: Record<string, number> = {
@@ -21,6 +23,8 @@ const SLA_HORAS_POR_TITULO: Record<string, number> = {
   'logos prontas': 24,
   'disponiveis para aplicacao': 6,
   'em aplicacao': 4,
+  'gerar etiqueta de envio': 6,
+  'etiqueta gerada': 4,
 }
 
 const PISCAR_POR_ID = new Set(['liberado-logistica'])
@@ -45,6 +49,16 @@ export function slaHorasEtapa(columnId: string, columnTitle: string): number | n
   if (columnId in SLA_HORAS_POR_ID) return SLA_HORAS_POR_ID[columnId]
   const key = tituloChave(columnTitle)
   return SLA_HORAS_POR_TITULO[key] ?? null
+}
+
+export function etapaGerarEtiquetaEnvio(columnId: string, columnTitle: string): boolean {
+  if (columnId === 'gerar-etiqueta-envio') return true
+  return tituloChave(columnTitle) === 'gerar etiqueta de envio'
+}
+
+export function etapaEtiquetaGerada(columnId: string, columnTitle: string): boolean {
+  if (columnId === 'etiqueta-gerada') return true
+  return tituloChave(columnTitle) === 'etiqueta gerada'
 }
 
 export function etapaDevePiscar(columnId: string, columnTitle: string): boolean {

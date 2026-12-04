@@ -2,6 +2,10 @@ import { ordenarColunasComControleQualidade } from './controleQualidade'
 import {
   COLUNA_ETAPA_LOGO_SOLICITADA_ID,
   COLUNA_ETAPA_LOGO_SOLICITADA_TITLE,
+  COLUNA_ETIQUETA_GERADA_ID,
+  COLUNA_ETIQUETA_GERADA_TITLE,
+  COLUNA_GERAR_ETIQUETA_ENVIO_ID,
+  COLUNA_GERAR_ETIQUETA_ENVIO_TITLE,
   COLUNA_PEDIDO_FEITO_ID,
   COLUNA_PREVIEW_EM_ANDAMENTO_ID,
   DEFAULT_BOARD,
@@ -35,7 +39,9 @@ export function ensureBoardColumns(columns: Column[] | undefined | null): Column
   }
 
   return posicionarCanceladosDepoisDeEnviado(
-    ordenarColunasComControleQualidade(posicionarFluxoInicial(aplicarTitulosPadraoColunas(list))),
+    posicionarEtiquetaAntesDeLogistica(
+      ordenarColunasComControleQualidade(posicionarFluxoInicial(aplicarTitulosPadraoColunas(list))),
+    ),
   )
 }
 
@@ -54,6 +60,14 @@ function aplicarTitulosPadraoColunas(columns: Column[]): Column[] {
     if (c.id === COLUNA_PREVIEW_EM_ANDAMENTO_ID) {
       const t = String(c.title || '').trim()
       if (!t) return { ...c, title: 'Preview em andamento' }
+    }
+    if (c.id === COLUNA_GERAR_ETIQUETA_ENVIO_ID) {
+      const t = String(c.title || '').trim()
+      if (!t) return { ...c, title: COLUNA_GERAR_ETIQUETA_ENVIO_TITLE }
+    }
+    if (c.id === COLUNA_ETIQUETA_GERADA_ID) {
+      const t = String(c.title || '').trim()
+      if (!t) return { ...c, title: COLUNA_ETIQUETA_GERADA_TITLE }
     }
     return c
   })
@@ -85,6 +99,19 @@ function posicionarFluxoInicial(columns: Column[]): Column[] {
     if (idx >= 0) extraidas.push(...list.splice(idx, 1))
   }
   list.unshift(...extraidas)
+  return list
+}
+
+function posicionarEtiquetaAntesDeLogistica(columns: Column[]): Column[] {
+  const list = [...columns]
+  const extraidas: Column[] = []
+  for (const id of [COLUNA_GERAR_ETIQUETA_ENVIO_ID, COLUNA_ETIQUETA_GERADA_ID]) {
+    const idx = list.findIndex((c) => c.id === id)
+    if (idx >= 0) extraidas.push(...list.splice(idx, 1))
+  }
+  if (!extraidas.length) return list
+  const logIdx = list.findIndex((c) => c.id === 'liberado-logistica')
+  list.splice(logIdx < 0 ? list.length : logIdx, 0, ...extraidas)
   return list
 }
 

@@ -39,6 +39,8 @@ const TEMA_POR_COLUNA: Record<string, string> = {
   'controle-qualidade': 'visao-card--qualidade',
   'disponiveis-aplicacao': 'visao-card--disponiveis',
   'em-aplicacao': 'visao-card--aplicacao',
+  'gerar-etiqueta-envio': 'visao-card--etiqueta',
+  'etiqueta-gerada': 'visao-card--etiqueta-gerada',
   'liberado-logistica': 'visao-card--logistica visao-card--wide',
   'pedido-enviado': 'visao-card--enviado visao-card--wide',
   'cancelados-expirados': 'visao-card--cancelados visao-card--wide',
